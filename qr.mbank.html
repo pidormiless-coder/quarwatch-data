@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поддержка — Реквизиты MBank</title>
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --secondary: #3b82f6;
+        --accent: #ec4899;
+        --dark: #08060f;
+        --card-bg: rgba(255,255,255,0.05);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --success: #10b981;
+        --mbank-green: #009e5a;
+    }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+        min-height: 100vh;
+        background: #08060f;
+        background-image:
+            radial-gradient(ellipse 80% 60% at 20% 0%, rgba(139,92,246,0.25), transparent),
+            radial-gradient(ellipse 70% 50% at 90% 20%, rgba(0,158,90,0.15), transparent),
+            radial-gradient(ellipse 60% 60% at 50% 100%, rgba(236,72,153,0.18), transparent);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 44px 16px;
+        position: relative;
+        overflow-x: hidden;
+        color: var(--text);
+    }
+
+    /* Плавающие световые пятна */
+    .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.45;
+        z-index: 0;
+        pointer-events: none;
+        animation: float 14s ease-in-out infinite;
+    }
+    .orb-1 { width: 380px; height: 380px; background: var(--primary); top: -120px; left: -120px; }
+    .orb-2 { width: 320px; height: 320px; background: var(--mbank-green); bottom: -100px; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 260px; height: 260px; background: var(--accent); top: 45%; left: 60%; animation-delay: -9s; opacity: 0.25; }
+    @keyframes float {
+        0%, 100% { transform: translate(0,0) scale(1); }
+        50% { transform: translate(50px,-40px) scale(1.18); }
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+        max-width: 480px;
+        width: 100%;
+        background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 32px;
+        padding: 44px 34px;
+        box-shadow:
+            0 30px 80px rgba(0,0,0,0.6),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+        animation: rise 0.9s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(50px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Заголовок */
+    .header {
+        text-align: center;
+        margin-bottom: 36px;
+    }
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 50px;
+        background: rgba(139,92,246,0.12);
+        border: 1px solid rgba(139,92,246,0.35);
+        font-size: 12px;
+        font-weight: 600;
+        color: #c4b5fd;
+        letter-spacing: 0.5px;
+        margin-bottom: 18px;
+        animation: fadeDown 1s 0.2s backwards;
+    }
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .heart {
+        font-size: 56px;
+        display: inline-block;
+        animation: pulse 2s ease-in-out infinite;
+        margin-bottom: 10px;
+        filter: drop-shadow(0 0 25px rgba(236,72,153,0.6));
+    }
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(236,72,153,0.6)); }
+        50% { transform: scale(1.12); filter: drop-shadow(0 0 40px rgba(236,72,153,0.9)); }
+    }
+    .header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #c4b5fd 0%, #93c5fd 45%, #f9a8d4 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+        line-height: 1.2;
+    }
+    .header p {
+        color: var(--muted);
+        font-size: 14.5px;
+        line-height: 1.6;
+        max-width: 380px;
+        margin: 0 auto;
+    }
+
+    /* Разделитель секций */
+    .section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        color: var(--muted);
+        margin: 30px 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+    }
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.25), transparent);
+    }
+    .section-title .icon { font-size: 16px; }
+
+    /* Карта */
+    .card {
+        background: rgba(255,255,255,0.045);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        padding: 20px 22px;
+        margin-bottom: 14px;
+        transition: 0.4s cubic-bezier(0.16,1,0.3,1);
+        position: relative;
+        overflow: hidden;
+    }
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--mbank-green), #34d399);
+        transition: width 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0,158,90,0.5);
+        box-shadow: 0 16px 40px rgba(0,158,90,0.22);
+        background: rgba(255,255,255,0.07);
+    }
+    .card:hover::before { width: 6px; }
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .card .label {
+        font-size: 11.5px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 700;
+    }
+    .bank-logo {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 4px 11px;
+        border-radius: 20px;
+        letter-spacing: 0.8px;
+        background: linear-gradient(135deg, var(--mbank-green), #10b981);
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .card .value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 1.5px;
+        word-break: break-all;
+        font-family: 'SF Mono', 'Courier New', monospace;
+        margin-bottom: 14px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .copy-btn {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .copy-btn:hover {
+        background: rgba(255,255,255,0.14);
+        border-color: rgba(0,158,90,0.6);
+        transform: translateY(-1px);
+    }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied {
+        background: linear-gradient(135deg, var(--success), #059669);
+        border-color: var(--success);
+        color: #fff;
+    }
+
+    /* QR-сетка */
+    .qr-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .qr-item {
+        background: rgba(255,255,255,0.045);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        padding: 24px 20px;
+        text-align: center;
+        transition: 0.4s cubic-bezier(0.16,1,0.3,1);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .qr-item:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0,158,90,0.5);
+        box-shadow: 0 16px 40px rgba(0,158,90,0.22);
+        background: rgba(255,255,255,0.07);
+    }
+    .qr-item h3 {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        color: #fff;
+        letter-spacing: 0.3px;
+    }
+    .qr-box {
+        background: #fff;
+        padding: 12px;
+        border-radius: 20px;
+        display: inline-block;
+        transition: 0.35s cubic-bezier(0.16,1,0.3,1);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        max-width: 100%;
+    }
+    .qr-item:hover .qr-box {
+        transform: scale(1.03);
+        box-shadow: 0 0 30px rgba(0,158,90,0.5);
+    }
+    .qr-box img {
+        display: block;
+        width: 100%;
+        max-width: 240px;
+        height: auto;
+        border-radius: 12px;
+    }
+    .qr-hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 14px;
+        line-height: 1.5;
+    }
+
+    /* Кнопка скачивания QR */
+    .download-btn {
+        margin-top: 16px;
+        width: 100%;
+        max-width: 240px;
+        padding: 11px;
+        border: 1px solid rgba(0,158,90,0.4);
+        background: rgba(0,158,90,0.12);
+        color: #6ee7b7;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .download-btn:hover {
+        background: rgba(0,158,90,0.25);
+        border-color: rgba(0,158,90,0.7);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+    .download-btn:active { transform: scale(0.96); }
+    .download-btn.downloaded {
+        background: linear-gradient(135deg, var(--success), #059669);
+        border-color: var(--success);
+        color: #fff;
+    }
+
+    /* Футер */
+    .footer {
+        margin-top: 34px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+        padding-top: 22px;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        line-height: 1.6;
+    }
+    .footer .secure {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--success);
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 12px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        background: rgba(16,185,129,0.1);
+        border: 1px solid rgba(16,185,129,0.25);
+    }
+
+    /* Toast */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%) translateY(120px);
+        background: linear-gradient(135deg, var(--success), #059669);
+        color: #fff;
+        padding: 13px 26px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 12px 36px rgba(16,185,129,0.45);
+        opacity: 0;
+        transition: 0.45s cubic-bezier(0.16,1,0.3,1);
+        z-index: 999;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+        .container { padding: 32px 22px; border-radius: 26px; }
+        .header h1 { font-size: 24px; }
+        .heart { font-size: 46px; }
+        .card .value { font-size: 18px; }
+        .qr-box img { max-width: 200px; }
+    }
+</style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="badge">✨ Официальные реквизиты</div>
+            <div class="heart">💚</div>
+            <h1>Поддержка проекта</h1>
+            <p>Спасибо за вашу помощь! Выберите удобный способ перевода — карта или QR-код</p>
+        </div>
+
+        <div class="section-title"><span class="icon">💳</span> Перевод на карту</div>
+
+        <!-- MBank -->
+        <div class="card">
+            <div class="card-top">
+                <div class="label">Номер карты 
+                (Turatov Mirlanber)</div>
+                <div class="bank-logo">MBANK</div>
+            </div>
+            <div class="value" id="mbank">4177 4901 4490 2287</div>
+            <button class="copy-btn" data-target="mbank">
+                <span>📋</span> Копировать номер
+            </button>
+        </div>
+
+        <div class="section-title"><span class="icon">📱</span> QR-код для перевода</div>
+
+        <div class="qr-grid">
+            <!-- MBank QR -->
+            <div class="qr-item">
+                <h3>MBank</h3>
+                <div class="qr-box">
+                    <!-- ВАЖНО: Замените "qr-mbank.png" на имя вашего файла с QR-кодом -->
+                    <img src="qr-mbank.png" alt="QR-код MBank" id="qrImgMbank">
+                </div>
+                <p class="qr-hint">Отсканируйте<br>в приложении MBank</p>
+                <button class="download-btn" data-img="qrImgMbank" data-name="mbank-qr.png">
+                    <span>⬇️</span> Скачать QR
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="secure">🔒 Безопасные переводы</div>
+            <div>Все переводы обрабатываются вручную.<br>Спасибо за поддержку! ❤️</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово!</div>
+
+    <script>
+        // Toast
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // Копирование номера карты
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const targetId = btn.dataset.target;
+                const text = document.getElementById(targetId).textContent.replace(/\s/g, '');
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (err) {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast('Номер скопирован!');
+                btn.classList.add('copied');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span> Скопировано!';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = original;
+                }, 2000);
+            });
+        });
+
+        // Скачивание QR-кода с обрезкой белых полей (чтобы сохранялся только сам QR)
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const imgId = btn.dataset.img;
+                const fileName = btn.dataset.name || 'qr-code.png';
+                const img = document.getElementById(imgId);
+
+                try {
+                    // Создаем canvas для обрезки
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Ждем загрузки картинки (если еще не загружена)
+                    if (!img.complete) {
+                        await new Promise(resolve => img.onload = resolve);
+                    }
+
+                    // Размеры оригинальной картинки
+                    const w = img.naturalWidth;
+                    const h = img.naturalHeight;
+                    
+                    // Вычисляем размеры квадрата по центру (чтобы обрезать белые поля)
+                    const size = Math.min(w, h);
+                    const startX = (w - size) / 2;
+                    const startY = (h - size) / 2;
+
+                    // Устанавливаем размер холста
+                    canvas.width = size;
+                    canvas.height = size;
+
+                    // Рисуем обрезанную часть
+                    ctx.drawImage(img, startX, startY, size, size, 0, 0, size, size);
+
+                    // Конвертируем в blob и скачиваем
+                    canvas.toBlob((blob) => {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fileName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 'image/png');
+
+                } catch (e) {
+                    // Fallback: если что-то пошло не так, скачиваем оригинал
+                    console.error(e);
+                    const a = document.createElement('a');
+                    a.href = img.src;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+
+                showToast('QR-код скачивается...');
+                btn.classList.add('downloaded');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span> Скачано!';
+                setTimeout(() => {
+                    btn.classList.remove('downloaded');
+                    btn.innerHTML = original;
+                }, 2000);
+            });
+        });
+
+        // Плавное появление карточек
+        const cards = document.querySelectorAll('.card, .qr-item');
+        cards.forEach((c, i) => {
+            c.style.opacity = '0';
+            c.style.transform = 'translateY(24px)';
+            setTimeout(() => {
+                c.style.transition = '0.7s cubic-bezier(0.16,1,0.3,1)';
+                c.style.opacity = '1';
+                c.style.transform = 'translateY(0)';
+            }, 250 + i * 110);
+        });
+    </script>
+</body>
+</html>
